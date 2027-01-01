@@ -16,19 +16,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.business.fityou.R
 
 @Composable
-fun SearchBar(navController: NavController, onValueChanged: ((String) -> Unit)) {
+fun SearchBar(navController: NavController, query: String, onValueChanged: ((String) -> Unit)) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         NavigateUpIcon(navController = navController)
-        SearchInputField(onValueChanged = { onValueChanged(it) })
+        SearchInputField(query = query, onValueChanged = onValueChanged)
     }
 }
 
@@ -44,9 +43,8 @@ fun NavigateUpIcon(navController: NavController) {
 }
 
 @Composable
-fun SearchInputField(onValueChanged: ((String) -> Unit)) {
+fun SearchInputField(query: String, onValueChanged: ((String) -> Unit)) {
     val focusManager = LocalFocusManager.current
-    var state by remember { mutableStateOf(TextFieldValue("")) }
 
 
     Surface(
@@ -54,11 +52,8 @@ fun SearchInputField(onValueChanged: ((String) -> Unit)) {
         shape = RoundedCornerShape(8.dp),
     ) {
         BasicTextField(
-            value = state,
-            onValueChange = {
-                state = it
-                onValueChanged(it.text)
-            },
+            value = query,
+            onValueChange = onValueChanged,
             singleLine = true,
             maxLines = 1,
             modifier = Modifier
@@ -81,13 +76,13 @@ fun SearchInputField(onValueChanged: ((String) -> Unit)) {
                         modifier = Modifier.weight(1f),
                         contentAlignment = Alignment.CenterStart
                     ) {
-                        if (state.text.isEmpty())
+                        if (query.isEmpty())
                             Text(stringResource(R.string.search_bar_placeholder), color = colors.onSurface)
                         innerTextField()
                     }
 
-                    if (state.text.isNotBlank()) {
-                        IconButton(onClick = { state = TextFieldValue("") }) {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { onValueChanged("") }) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = stringResource(R.string.search_bar_reset),

@@ -1,4 +1,8 @@
 <resources>
+    <string name="search_start">Search for a food or product.</string>
+    <string name="search_no_results">No products found. Try another search.</string>
+    <string name="search_failed">Could not load products. Check your connection and try again.</string>
+    <string name="search_retry">Try again</string>
     <string name="app_name">Fit You</string>
     <string name="delete_workout_plan">Delete Workout Plan?</string>
     <string name="data_deletion_alert_text">All your saved data will be lost</string>

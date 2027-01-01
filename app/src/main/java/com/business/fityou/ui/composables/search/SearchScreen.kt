@@ -3,7 +3,9 @@ package com.business.fityou.ui.composables.search
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.Button
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.Text
 import androidx.compose.material.MaterialTheme.colors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -11,6 +13,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.business.fityou.R
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.business.fityou.ui.composables.common.MealCard
@@ -29,15 +33,34 @@ fun SearchScreen(navController: NavController, viewModel: SearchViewModel = hilt
             .padding(horizontal = 16.dp)
             .padding(top = 16.dp)
     ) {
-        SearchBar(navController = navController, onValueChanged = { viewModel.searchRequested(it) })
+        SearchBar(navController = navController, query = searchUiState.value.query, onValueChanged = { viewModel.searchRequested(it) })
 
-        if (searchUiState.value.isLoading)
-            SearchLoading()
-        else
-            SearchResult(navController = navController, searchUiState = searchUiState)
+        when {
+            searchUiState.value.isLoading -> SearchLoading()
+            searchUiState.value.hasError -> SearchMessage(R.string.search_failed) {
+                Button(onClick = viewModel::retrySearch) { Text(stringResource(R.string.search_retry)) }
+            }
+            searchUiState.value.hasSearched && searchUiState.value.productList.isEmpty() ->
+                SearchMessage(R.string.search_no_results)
+            searchUiState.value.productList.isNotEmpty() ->
+                SearchResult(navController = navController, searchUiState = searchUiState)
+            else -> SearchMessage(R.string.search_start)
+        }
     }
 }
 
+
+@Composable
+private fun SearchMessage(message: Int, action: @Composable (() -> Unit)? = null) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(stringResource(message))
+        action?.invoke()
+    }
+}
 
 @Composable
 fun SearchResult(navController: NavController, searchUiState: State<SearchUiState>) {
